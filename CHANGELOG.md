@@ -7,6 +7,8 @@ All notable changes to this project are documented here. The format follows
 ## [Unreleased]
 
 ### Added
+- **Globus Transfer path helpers** (#61): translate between root-mapped S3 collection paths and
+  worker S3 URIs without a service call.
 - **Per-pool payloads and checked senders** (#80): payloads live under
   `payloads/<d>/<pool>/{tasks,results}/`, and a Lambda pool's function role reaches only its own
   pool's. The engine accepts `started`, results and failures for a task only from the role that

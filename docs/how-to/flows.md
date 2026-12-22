@@ -21,7 +21,7 @@ flowchart LR
     worker -->|"outputs.put"| results
 ```
 
-What's here was checked live on 2026-11-16 with the Compute action provider v3 and
+The nightly example was checked live on 2026-11-16 with the Compute action provider v3 and
 `globus-compute-endpoint` 4.21.0 (see
 [Performance](../reference/performance.md#v04-live-run-2026-11-16)).
 
@@ -89,6 +89,27 @@ It prints the function id. Register it as the endpoint owner too. Inside the tas
 task role's credentials and the region by itself (see
 [Task isolation](../concepts/security.md#task-isolation)); `outputs.put` writes to
 `s3://my-lab-results/nightly/<task uuid>/<day>.json`.
+
+## Pass S3 collection paths to a task
+
+The [aws-elastic-gcs collection setup](https://github.com/scttfrdmn/aws-elastic-gcs/blob/main/cmd/aws-elastic-gcs-ctl/collections.go)
+maps each collection at the gateway root (`/`). In the
+[Globus S3 connector](https://docs.globus.org/globus-connect-server/v5.4/reference/storage-gateway/create/s3/),
+`--bucket` selects which buckets appear there; it does not remove the bucket name from the path.
+A flow that passes a Transfer path to a Compute task can therefore use:
+
+```python
+from aegc.collection_paths import collection_path_to_s3_uri, s3_uri_to_collection_path
+
+uri = collection_path_to_s3_uri("/my-lab-data/sensors/day 1.csv")
+assert uri == "s3://my-lab-data/sensors/day 1.csv"
+assert s3_uri_to_collection_path(uri) == "/my-lab-data/sensors/day 1.csv"
+```
+
+These helpers only translate names. A worker still needs its ordinary S3 grant.
+Do not use this mapping for a collection rooted *inside* a bucket or prefix: its Transfer paths
+are relative to that different root. Ambiguous components such as `..` or repeated slashes are
+rejected rather than silently changing the object key.
 
 ## Allow only your functions
 
